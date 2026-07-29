@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<style>
+html,body{margin:0;padding:0}
+body{--bg:#000000;--card:#1C1C1E;--card2:#2C2C2E;--fill:#2C2C2E;--fill2:#3A3A3C;--txt:#FFFFFF;--txt2:rgba(235,235,245,.92);--sub:rgba(235,235,245,.6);--mut:rgba(235,235,245,.3);--mut2:rgba(120,120,128,.36);--line:rgba(84,84,88,.65);--sep:rgba(84,84,88,.6);--brd:rgba(84,84,88,.36);--gold:#E3B34C;--goldTxt:#E3B34C;--goldSoft:rgba(227,179,76,.16);--goldBrd:rgba(227,179,76,.45);--goldCard:linear-gradient(135deg,#241B06,#140F04);--red:#FF453A;--tabbg:rgba(28,28,30,.86);--shadow:none;background:var(--bg);transition:background .35s ease;font-family:-apple-system,"SF Pro Display","SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body.light{--bg:#F2F2F7;--card:#FFFFFF;--card2:#F2F2F7;--fill:#E9E9EB;--fill2:#F2F2F7;--txt:#000000;--txt2:rgba(60,60,67,.85);--sub:rgba(60,60,67,.6);--mut:rgba(60,60,67,.3);--mut2:rgba(60,60,67,.29);--line:rgba(60,60,67,.29);--sep:rgba(60,60,67,.29);--brd:rgba(60,60,67,.13);--gold:#E3B34C;--goldTxt:#A9781C;--goldSoft:rgba(227,179,76,.18);--goldBrd:rgba(200,150,40,.5);--goldCard:linear-gradient(135deg,#FBF1D8,#FFFBEF);--red:#FF3B30;--tabbg:rgba(249,249,249,.86);--shadow:0 1px 3px rgba(0,0,0,.06)}
+a{color:var(--goldTxt);text-decoration:none}a:hover{opacity:.8}
+*{box-sizing:border-box}
+::-webkit-scrollbar{display:none}
+input,button,textarea{font-family:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+input::placeholder{color:var(--mut)}
+input[type="time"]{color-scheme:dark}
+body.light input[type="time"]{color-scheme:light}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes ring{0%{transform:scale(1);opacity:1}100%{transform:scale(1.2);opacity:0}}
+.notif-badge{width:8px;height:8px;background:var(--red);border-radius:50%;animation:pulse .8s ease-in-out infinite}
+</style>
+</helmet>
+<div style="min-height:100dvh;background:var(--bg);display:flex;justify-content:center;transition:background .35s ease">
+<div style="width:100%;max-width:390px;height:100dvh;display:flex;flex-direction:column;position:relative;background:var(--bg);transition:background .35s ease">
+
+<div style="flex:1;overflow-y:auto;overscroll-behavior:contain" ref="{{ scrollRef }}">
+
+<sc-if value="{{ tabOggi }}" hint-placeholder-val="{{ true }}">
+<div style="padding:22px 20px 120px;animation:fadeUp .35s ease">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between">
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--goldTxt);text-transform:uppercase;letter-spacing:.28em">Apex</div>
+      <div style="font-size:12px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.09em;margin-top:6px">{{ dateLabel }}</div>
+      <h1 style="margin:0;font-size:34px;font-weight:700;color:var(--txt);letter-spacing:-.02em">{{ greeting }}</h1>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <sc-if value="{{ notifEnabled }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ toggleNotifPanel }}" style="width:36px;height:36px;border-radius:50%;border:1px solid var(--sep);background:var(--card);color:var(--goldTxt);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);transition:all .3s;position:relative;font-size:16px">
+          🔔
+          <sc-if value="{{ hasActiveNotif }}" hint-placeholder-val="{{ false }}">
+            <div class="notif-badge" style="position:absolute;top:-3px;right:-3px"></div>
+          </sc-if>
+        </button>
+      </sc-if>
+      <button onClick="{{ toggleTheme }}" style="width:36px;height:36px;border-radius:50%;border:1px solid var(--sep);background:var(--card);color:var(--sub);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);transition:all .3s">{{ themeIcon }}</button>
+    </div>
+  </div>
+
+  <sc-if value="{{ showNotifPanel }}" hint-placeholder-val="{{ false }}">
+    <div style="background:var(--card);border:1px solid var(--brd);border-radius:22px;padding:16px;margin-top:12px;box-shadow:var(--shadow);animation:popIn .2s ease">
+      <div style="font-size:13px;font-weight:700;color:var(--goldTxt);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px">Notifiche</div>
+      <sc-if value="{{ notifDenied }}" hint-placeholder-val="{{ false }}">
+        <div style="background:var(--fill);border-radius:12px;padding:12px;margin-bottom:12px;font-size:12px;color:var(--sub);line-height:1.5">
+          Le notifiche sono bloccate nel browser. Abilita le notifiche nelle impostazioni del sito.
+        </div>
+      </sc-if>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--card2);border-radius:10px">
+          <span style="font-size:12px;color:var(--txt2)">Sveglia · {{ wakeAtLabel }}</span>
+          <input type="checkbox" checked="{{ notifWake }}" onChange="{{ toggleNotifWake }}" style="cursor:pointer">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--card2);border-radius:10px">
+          <span style="font-size:12px;color:var(--txt2)">Task reminder</span>
+          <input type="checkbox" checked="{{ notifTask }}" onChange="{{ toggleNotifTask }}" style="cursor:pointer">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--card2);border-radius:10px">
+          <span style="font-size:12px;color:var(--txt2)">Caffè limit ({{ maxCoffee }})</span>
+          <input type="checkbox" checked="{{ notifCoffee }}" onChange="{{ toggleNotifCoffee }}" style="cursor:pointer">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--card2);border-radius:10px">
+          <span style="font-size:12px;color:var(--txt2)">Pomodoro timer</span>
+          <input type="checkbox" checked="{{ notifPomo }}" onChange="{{ toggleNotifPomo }}" style="cursor:pointer">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--card2);border-radius:10px">
+          <span style="font-size:12px;color:var(--txt2)">Check-in (lunedì)</span>
+          <input type="checkbox" checked="{{ notifCheckin }}" onChange="{{ toggleNotifCheckin }}" style="cursor:pointer">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--card2);border-radius:10px">
+          <span style="font-size:12px;color:var(--txt2)">Achievement</span>
+          <input type="checkbox" checked="{{ notifAchieve }}" onChange="{{ toggleNotifAchieve }}" style="cursor:pointer">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--card2);border-radius:10px">
+          <span style="font-size:12px;color:var(--txt2)">Sleep reminder · {{ sleepAtLabel }}</span>
+          <input type="checkbox" checked="{{ notifSleep }}" onChange="{{ toggleNotifSleep }}" style="cursor:pointer">
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <div style="background:var(--card);border:1px solid var(--brd);border-radius:22px;padding:24px 18px 18px;margin-top:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;transition:background .35s">
+    <div style="position:relative;width:154px;height:154px">
+      <svg width="154" height="154" viewBox="0 0 154 154" style="transform:rotate(-90deg)">
+        <circle cx="77" cy="77" r="66" fill="none" stroke="var(--fill)" stroke-width="11"></circle>
+        <circle cx="77" cy="77" r="66" fill="none" stroke="var(--gold)" stroke-width="11" stroke-linecap="round" stroke-dasharray="414.7" stroke-dashoffset="{{ ringOff }}" style="transition:stroke-dashoffset .6s cubic-bezier(.4,0,.2,1)"></circle>
+      </svg>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div style="font-size:36px;font-weight:700;color:var(--txt);letter-spacing:-.02em;font-variant-numeric:tabular-nums">{{ ringPct }}<span style="font-size:17px;color:var(--sub);font-weight:600">%</span></div>
+        <div style="font-size:11px;color:var(--sub);font-weight:500">della giornata</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;width:100%">
+      <div style="flex:1;background:var(--card2);border-radius:14px;padding:9px 4px;text-align:center">
+        <div style="font-size:15px;font-weight:700;color:var(--goldTxt);font-variant-numeric:tabular-nums">{{ statWater }}</div>
+        <div style="font-size:10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em">Acqua</div>
+      </div>
+      <div style="flex:1;background:var(--card2);border-radius:14px;padding:9px 4px;text-align:center">
+        <div style="font-size:15px;font-weight:700;color:{{ statCoffeeColor }};font-variant-numeric:tabular-nums">{{ statCoffee }}</div>
+        <div style="font-size:10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em">Caffè</div>
+      </div>
+      <div style="flex:1;background:var(--card2);border-radius:14px;padding:9px 4px;text-align:center">
+        <div style="font-size:15px;font-weight:700;color:var(--goldTxt);font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:3px">{{ flameIcon }}{{ statStreak }}</div>
+        <div style="font-size:10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em">Streak</div>
+      </div>
+      <div style="flex:1;background:var(--card2);border-radius:14px;padding:9px 4px;text-align:center">
+        <div style="font-size:15px;font-weight:700;color:var(--goldTxt);font-variant-numeric:tabular-nums">{{ statPomo }}</div>
+        <div style="font-size:10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em">Pomodori</div>
+      </div>
+    </div>
+    <sc-if value="{{ hasNext }}" hint-placeholder-val="{{ true }}">
+      <div style="margin-top:12px;display:flex;align-items:center;gap:7px;background:var(--goldSoft);border-radius:99px;padding:6px 14px">
+        <div style="width:6px;height:6px;border-radius:50%;background:var(--goldTxt)"></div>
+        <div style="font-size:12px;font-weight:600;color:var(--goldTxt)">Prossimo · {{ nextLabel }}</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ wakeClosed }}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{ openWakeEdit }}" style="margin-top:10px;border:none;background:none;color:var(--sub);font-size:11.5px;font-weight:600;padding:4px">Sveglio alle {{ wakeAtLabel }} · cambia</button>
+    </sc-if>
+    <sc-if value="{{ wakeEditing }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top:12px;display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:14px;padding:10px 12px;animation:popIn .2s ease">
+        <div style="font-size:12.5px;color:var(--sub);font-weight:600">A che ora ti sei svegliato?</div>
+        <input type="time" value="{{ wakeAtInput }}" onChange="{{ onWakeAtInput }}" style="border:none;background:none;color:var(--txt);font-size:14px;font-weight:600;outline:none">
+        <button onClick="{{ confirmWakeAt }}" style="margin-left:auto;width:30px;height:30px;border-radius:50%;border:none;background:var(--gold);color:#000;font-size:14px;font-weight:700">✓</button>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 8px;padding-left:4px">
+    <div style="font-size:13px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.07em">Routine</div>
+    <button onClick="{{ syncAllCal }}" style="border:none;background:none;color:var(--goldTxt);font-size:12px;font-weight:600;padding:2px">📅 Sincronizza giornata</button>
+  </div>
+
+</div>
+</sc-if>
+
+</div>
+</div>
+</helmet>
+
+<script>
+class AureoApp {
+  constructor() {
+    this.notificationManager = new NotificationManager();
+    this.state = {
+      tabOggi: true,
+      dateLabel: this.getDateLabel(),
+      greeting: this.getGreeting(),
+      themeIcon: '🌙',
+      toggleTheme: () => this.toggleTheme(),
+      
+      // Notifiche
+      notifEnabled: this.notificationManager.isSupported(),
+      notifDenied: this.notificationManager.isDenied(),
+      showNotifPanel: false,
+      hasActiveNotif: false,
+      toggleNotifPanel: () => this.setState({showNotifPanel: !this.state.showNotifPanel}),
+      
+      // Notif toggles
+      notifWake: true,
+      notifTask: true,
+      notifCoffee: true,
+      notifPomo: true,
+      notifCheckin: true,
+      notifAchieve: true,
+      notifSleep: true,
+      
+      toggleNotifWake: () => this.setState({notifWake: !this.state.notifWake}),
+      toggleNotifTask: () => this.setState({notifTask: !this.state.notifTask}),
+      toggleNotifCoffee: () => this.setState({notifCoffee: !this.state.notifCoffee}),
+      toggleNotifPomo: () => this.setState({notifPomo: !this.state.notifPomo}),
+      toggleNotifCheckin: () => this.setState({notifCheckin: !this.state.notifCheckin}),
+      toggleNotifAchieve: () => this.setState({notifAchieve: !this.state.notifAchieve}),
+      toggleNotifSleep: () => this.setState({notifSleep: !this.state.notifSleep}),
+      
+      maxCoffee: 3,
+      wakeAtLabel: '07:00',
+      sleepAtLabel: '22:30',
+      
+      // Base stats
+      statWater: 0,
+      statCoffee: 0,
+      statCoffeeColor: 'var(--goldTxt)',
+      statStreak: 0,
+      statPomo: 0,
+      flameIcon: '🔥',
+      hasNext: false,
+      nextLabel: '',
+      wakeClosed: true,
+      wakeEditing: false,
+      wakeAtInput: '07:00',
+      onWakeAtInput: (e) => this.setState({wakeAtInput: e.target.value}),
+      confirmWakeAt: () => this.setState({wakeClosed: true, wakeEditing: false, wakeAtLabel: this.state.wakeAtInput}),
+      openWakeEdit: () => this.setState({wakeEditing: true}),
+      
+      ringOff: 414.7,
+      ringPct: 0,
+      
+      scrollRef: null
+    };
+    
+    this.initNotifications();
+    this.startTimers();
+  }
+  
+  initNotifications() {
+    if (this.notificationManager.isSupported() && !this.notificationManager.isDenied()) {
+      this.notificationManager.request().then(() => {
+        console.log('Notifiche abilitate');
+      });
+    }
+  }
+  
+  startTimers() {
+    // Aggiorna stats ogni minuto
+    setInterval(() => this.updateStats(), 60000);
+    
+    // Controlla trigger notifiche ogni minuto
+    setInterval(() => this.checkNotificationTriggers(), 60000);
+    
+    // Primo controllo subito
+    this.updateStats();
+    this.checkNotificationTriggers();
+  }
+  
+  checkNotificationTriggers() {
+    const s = this.state;
+    const now = new Date();
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    const timeStr = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+    
+    // Sveglia
+    if (s.notifWake && timeStr === s.wakeAtLabel) {
+      this.notificationManager.notify('Buongiorno!', 'Tempo di svegliarsi 🌅');
+    }
+    
+    // Task reminder (09:00)
+    if (s.notifTask && timeStr === '09:00') {
+      this.notificationManager.notify('Task reminder', 'Inizia la giornata con una task 🎯');
+    }
+    
+    // Caffè limit (se il caffè raggiunge il limite)
+    if (s.notifCoffee && s.statCoffee >= s.maxCoffee) {
+      this.notificationManager.notify('Caffè limit', `Hai raggiunto il limite di ${s.maxCoffee} caffè ☕`);
+      s.notifCoffee = false; // Mostra solo una volta
+      this.setState({notifCoffee: false});
+    }
+    
+    // Sleep reminder (22:30)
+    if (s.notifSleep && timeStr === s.sleepAtLabel) {
+      this.notificationManager.notify('Ora di dormire', 'Ricordati di riposare 😴');
+    }
+    
+    // Check-in reminder (lunedì 09:00)
+    const isMonday = now.getDay() === 1;
+    if (s.notifCheckin && isMonday && timeStr === '09:00') {
+      this.notificationManager.notify('Check-in settimanale', 'Completa il check-in di questa settimana 📋');
+    }
+  }
+  
+  updateStats() {
+    const pct = Math.round((new Date().getHours() / 24) * 100);
+    const ringOff = 414.7 * (1 - pct / 100);
+    this.setState({ringPct: pct, ringOff});
+  }
+  
+  getDateLabel() {
+    const d = new Date();
+    return d.toLocaleDateString('it-IT', {weekday: 'short', day: 'numeric', month: 'short'}).toUpperCase();
+  }
+  
+  getGreeting() {
+    const h = new Date().getHours();
+    if (h < 12) return 'Buongiorno';
+    if (h < 18) return 'Buonpomeriggio';
+    return 'Buonasera';
+  }
+  
+  toggleTheme() {
+    document.body.classList.toggle('light');
+    this.setState({themeIcon: document.body.classList.contains('light') ? '🌞' : '🌙'});
+  }
+  
+  setState(updates) {
+    this.state = {...this.state, ...updates};
+    this.render();
+  }
+  
+  render() {
+    // Render logic here (simplified for this example)
+  }
+  
+  syncAllCal() {
+    this.notificationManager.notify('Sincronizzazione', 'Giornata sincronizzata con il calendario ✓');
+  }
+}
+
+class NotificationManager {
+  constructor() {
+    this.activeNotifications = new Map();
+  }
+  
+  isSupported() {
+    return 'Notification' in window;
+  }
+  
+  isDenied() {
+    return this.isSupported() && Notification.permission === 'denied';
+  }
+  
+  async request() {
+    if (!this.isSupported()) return false;
+    if (Notification.permission === 'granted') return true;
+    if (Notification.permission === 'denied') return false;
+    
+    const permission = await Notification.requestPermission();
+    return permission === 'granted';
+  }
+  
+  notify(title, options = {}) {
+    if (!this.isSupported() || Notification.permission !== 'granted') {
+      console.log(`[Notifica] ${title}:`, options.body || options);
+      return;
+    }
+    
+    const notifOptions = {
+      icon: '/icon-192x192.png', // Opzionale
+      badge: '/icon-badge.png',
+      tag: title,
+      requireInteraction: false,
+      ...options,
+      body: typeof options === 'string' ? options : options.body
+    };
+    
+    const notif = new Notification(title, notifOptions);
+    
+    // Auto-close dopo 5 secondi
+    setTimeout(() => notif.close(), 5000);
+    
+    // Registra
+    this.activeNotifications.set(title, notif);
+  }
+  
+  closeAll() {
+    this.activeNotifications.forEach(notif => notif.close());
+    this.activeNotifications.clear();
+  }
+}
+
+// Inizializza app
+const app = new AureoApp();
+</script>
+
+</body>
+</html>

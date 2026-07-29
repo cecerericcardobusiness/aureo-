@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aureo - Life Dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<style>
+html,body{margin:0;padding:0}
+body{--bg:#000000;--card:#1C1C1E;--card2:#2C2C2E;--fill:#2C2C2E;--fill2:#3A3A3C;--txt:#FFFFFF;--txt2:rgba(235,235,245,.92);--sub:rgba(235,235,245,.6);--mut:rgba(235,235,245,.3);--mut2:rgba(120,120,128,.36);--line:rgba(84,84,88,.65);--sep:rgba(84,84,88,.6);--brd:rgba(84,84,88,.36);--gold:#E3B34C;--goldTxt:#E3B34C;--goldSoft:rgba(227,179,76,.16);--goldBrd:rgba(227,179,76,.45);--goldCard:linear-gradient(135deg,#241B06,#140F04);--red:#FF453A;--tabbg:rgba(28,28,30,.86);--shadow:none;background:var(--bg);transition:background .35s ease;font-family:-apple-system,"SF Pro Display","SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body.light{--bg:#F2F2F7;--card:#FFFFFF;--card2:#F2F2F7;--fill:#E9E9EB;--fill2:#F2F2F7;--txt:#000000;--txt2:rgba(60,60,67,.85);--sub:rgba(60,60,67,.6);--mut:rgba(60,60,67,.3);--mut2:rgba(60,60,67,.29);--line:rgba(60,60,67,.29);--sep:rgba(60,60,67,.29);--brd:rgba(60,60,67,.13);--gold:#E3B34C;--goldTxt:#A9781C;--goldSoft:rgba(227,179,76,.18);--goldBrd:rgba(200,150,40,.5);--goldCard:linear-gradient(135deg,#FBF1D8,#FFFBEF);--red:#FF3B30;--tabbg:rgba(249,249,249,.86);--shadow:0 1px 3px rgba(0,0,0,.06)}
+a{color:var(--goldTxt);text-decoration:none}a:hover{opacity:.8}
+*{box-sizing:border-box}
+::-webkit-scrollbar{display:none}
+input,button,textarea{font-family:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+input::placeholder{color:var(--mut)}
+input[type="time"]{color-scheme:dark}
+body.light input[type="time"]{color-scheme:light}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.notif-badge{width:8px;height:8px;background:var(--red);border-radius:50%;animation:pulse .8s ease-in-out infinite}
+</style>
+</helmet>
+
+<div style="min-height:100dvh;background:var(--bg);display:flex;justify-content:center;transition:background .35s ease">
+<div style="width:100%;max-width:390px;height:100dvh;display:flex;flex-direction:column;position:relative;background:var(--bg);transition:background .35s ease">
+
+<div style="flex:1;overflow-y:auto;overscroll-behavior:contain">
+
+<div style="padding:22px 20px 120px;animation:fadeUp .35s ease">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between">
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--goldTxt);text-transform:uppercase;letter-spacing:.28em">Apex</div>
+      <div style="font-size:12px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.09em;margin-top:6px">{{ dateLabel }}</div>
+      <h1 style="margin:0;font-size:34px;font-weight:700;color:var(--txt);letter-spacing:-.02em">{{ greeting }}</h1>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button onClick="{{ toggleNotifPanel }}" style="width:36px;height:36px;border-radius:50%;border:1px solid var(--sep);background:var(--card);color:var(--goldTxt);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);transition:all .3s;position:relative;font-size:16px">
+        🔔
+        <sc-if value="{{ hasActiveNotif }}">
+          <div class="notif-badge" style="position:absolute;top:-3px;right:-3px"></div>
+        </sc-if>
+      </button>
+      <button onClick="{{ toggleTheme }}" style="width:36px;height:36px;border-radius:50%;border:1px solid var(--sep);background:var(--card);color:var(--sub);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);transition:all .3s">{{ themeIcon }}</button>
+    </div>
+  </div>
+
+  <sc-if value="{{ showNotifPanel }}">
+    <div style="background:var(--card);border:1px solid var(--brd);border-radius:22px;padding:16px;margin-top:12px;box-shadow:var(--shadow);animation:popIn .2s ease">
+      <div style="font-size:13px;font-weight:700;color:var(--goldTxt);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px">Notifiche</div>
+      <sc-if value="{{ notifDenied }}">
+        <div style="background:var(--fill);border-radius:12px;padding:12px;margin-bottom:12px;font-size:12px;color:var(--sub);line-height:1.5">
+          Le notifiche sono bloccate. Abilita nelle impostazioni del browser.
+        </div>
+      </sc-if>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--card2);border-radius:10px">
+          <span style="font-size:12px;color:var(--txt2)">Sveglia · {{ wakeAtLabel }}</span>
+          <input type="checkbox" id="toggle-wake" style="cursor:pointer;width:18px;height:18px">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--card2);border-radius:10px">
+          <span style="font-size:12px;color:var(--txt2)">Task reminder</span>
+          <input type="checkbox" id="toggle-task" style="cursor:pointer;width:18px;height:18px">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--card2);border-radius:10px">
+          <span style="font-size:12px;color:var(--txt2)">Caffè limit ({{ maxCoffee }})</span>
+          <input type="checkbox" id="toggle-coffee" style="cursor:pointer;width:18px;height:18px">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--card2);border-radius:10px">
+          <span style="font-size:12px;color:var(--txt2)">Pomodoro timer</span>
+          <input type="checkbox" id="toggle-pomo" style="cursor:pointer;width:18px;height:18px">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--card2);border-radius:10px">
+          <span style="font-size:12px;color:var(--txt2)">Check-in (lunedì)</span>
+          <input type="checkbox" id="toggle-checkin" style="cursor:pointer;width:18px;height:18px">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--card2);border-radius:10px">
+          <span style="font-size:12px;color:var(--txt2)">Achievement</span>
+          <input type="checkbox" id="toggle-achieve" style="cursor:pointer;width:18px;height:18px">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--card2);border-radius:10px">
+          <span style="font-size:12px;color:var(--txt2)">Sleep reminder · {{ sleepAtLabel }}</span>
+          <input type="checkbox" id="toggle-sleep" style="cursor:pointer;width:18px;height:18px">
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <div style="background:var(--card);border:1px solid var(--brd);border-radius:22px;padding:24px 18px 18px;margin-top:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;transition:background .35s">
+    <div style="position:relative;width:154px;height:154px">
+      <svg width="154" height="154" viewBox="0 0 154 154" style="transform:rotate(-90deg)">
+        <circle cx="77" cy="77" r="66" fill="none" stroke="var(--fill)" stroke-width="11"></circle>
+        <circle id="ring-progress" cx="77" cy="77" r="66" fill="none" stroke="var(--gold)" stroke-width="11" stroke-linecap="round" stroke-dasharray="414.7" stroke-dashoffset="414.7" style="transition:stroke-dashoffset .6s cubic-bezier(.4,0,.2,1)"></circle>
+      </svg>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div style="font-size:36px;font-weight:700;color:var(--txt);letter-spacing:-.02em;font-variant-numeric:tabular-nums"><span id="ring-pct">0</span><span style="font-size:17px;color:var(--sub);font-weight:600">%</span></div>
+        <div style="font-size:11px;color:var(--sub);font-weight:500">della giornata</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;width:100%">
+      <div style="flex:1;background:var(--card2);border-radius:14px;padding:9px 4px;text-align:center;cursor:pointer" onclick="window.currentApp.addWater()">
+        <div style="font-size:15px;font-weight:700;color:var(--goldTxt);font-variant-numeric:tabular-nums" id="stat-water">0</div>
+        <div style="font-size:10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em">Acqua</div>
+      </div>
+      <div style="flex:1;background:var(--card2);border-radius:14px;padding:9px 4px;text-align:center;cursor:pointer" onclick="window.currentApp.addCoffee()">
+        <div style="font-size:15px;font-weight:700;color:var(--goldTxt);font-variant-numeric:tabular-nums" id="stat-coffee">0</div>
+        <div style="font-size:10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em">Caffè</div>
+      </div>
+      <div style="flex:1;background:var(--card2);border-radius:14px;padding:9px 4px;text-align:center">
+        <div style="font-size:15px;font-weight:700;color:var(--goldTxt);font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:3px">🔥<span id="stat-streak">0</span></div>
+        <div style="font-size:10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em">Streak</div>
+      </div>
+      <div style="flex:1;background:var(--card2);border-radius:14px;padding:9px 4px;text-align:center;cursor:pointer" onclick="window.currentApp.addPomo()">
+        <div style="font-size:15px;font-weight:700;color:var(--goldTxt);font-variant-numeric:tabular-nums" id="stat-pomo">0</div>
+        <div style="font-size:10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em">Pomodori</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 8px;padding-left:4px">
+    <div style="font-size:13px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.07em">Routine</div>
+  </div>
+
+  <div style="background:var(--card);border:1px solid var(--brd);border-radius:22px;padding:12px;box-shadow:var(--shadow);transition:background .35s">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="padding:12px;background:var(--card2);border-radius:12px;display:flex;justify-content:space-between;align-items:center">
+        <span style="color:var(--txt2);font-size:13px">Task completate oggi</span>
+        <span style="color:var(--goldTxt);font-weight:700" id="tasks-count">0</span>
+      </div>
+      <div style="padding:12px;background:var(--card2);border-radius:12px;display:flex;justify-content:space-between;align-items:center">
+        <span style="color:var(--txt2);font-size:13px">Ore dormite</span>
+        <span style="color:var(--goldTxt);font-weight:700" id="sleep-hours">0h</span>
+      </div>
+      <div style="padding:12px;background:var(--card2);border-radius:12px;display:flex;justify-content:space-between;align-items:center">
+        <span style="color:var(--txt2);font-size:13px">Sessioni palestra</span>
+        <span style="color:var(--goldTxt);font-weight:700" id="gym-count">0</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div>
+</div>
+
+</helmet>
+
+<script>
+// NotificationManager
+class NotificationManager {
+  constructor() {
+    this.activeNotifications = new Map();
+  }
+
+  isSupported() {
+    return 'Notification' in window;
+  }
+
+  isDenied() {
+    return this.isSupported() && Notification.permission === 'denied';
+  }
+
+  async request() {
+    if (!this.isSupported()) return false;
+    if (Notification.permission === 'granted') return true;
+    if (Notification.permission === 'denied') return false;
+
+    const permission = await Notification.requestPermission();
+    return permission === 'granted';
+  }
+
+  notify(title, body) {
+    if (!this.isSupported() || Notification.permission !== 'granted') {
+      console.log(`[Notifica] ${title}: ${body}`);
+      return;
+    }
+
+    const notif = new Notification(title, {
+      body: body,
+      icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="%23E3B34C" width="100" height="100"/><text x="50" y="60" font-size="60" fill="%23000" text-anchor="middle">A</text></svg>',
+      tag: title,
+      requireInteraction: false
+    });
+
+    setTimeout(() => notif.close(), 5000);
+    this.activeNotifications.set(title, notif);
+  }
+}
+
+// Main App
+class AureoApp {
+  constructor() {
+    this.notificationManager = new NotificationManager();
+    this.notificationManager.request().catch(e => console.log('Notifiche non disponibili'));
+
+    this.state = {
+      dateLabel: this.getDateLabel(),
+      greeting: this.getGreeting(),
+      themeIcon: '🌙',
+      showNotifPanel: false,
+      hasActiveNotif: false,
+      notifDenied: this.notificationManager.isDenied(),
+      wakeAtLabel: '07:00',
+      sleepAtLabel: '22:30',
+      maxCoffee: 3,
+      water: 0,
+      coffee: 0,
+      streak: 0,
+      pomo: 0,
+      tasks: 0,
+      sleepHours: 0,
+      gymSessions: 0
+    };
+
+    this.notifSettings = {
+      wake: true,
+      task: true,
+      coffee: true,
+      pomo: true,
+      checkin: true,
+      achieve: true,
+      sleep: true
+    };
+
+    this.initCheckboxes();
+    this.updateUI();
+    this.startTimers();
+  }
+
+  getDateLabel() {
+    const d = new Date();
+    return d.toLocaleDateString('it-IT', {weekday: 'short', day: 'numeric', month: 'short'}).toUpperCase();
+  }
+
+  getGreeting() {
+    const h = new Date().getHours();
+    if (h < 12) return 'Buongiorno';
+    if (h < 18) return 'Buonpomeriggio';
+    return 'Buonasera';
+  }
+
+  toggleTheme() {
+    document.body.classList.toggle('light');
+    this.state.themeIcon = document.body.classList.contains('light') ? '🌞' : '🌙';
+    this.updateUI();
+  }
+
+  toggleNotifPanel() {
+    this.state.showNotifPanel = !this.state.showNotifPanel;
+    this.updateUI();
+  }
+
+  initCheckboxes() {
+    document.getElementById('toggle-wake').checked = this.notifSettings.wake;
+    document.getElementById('toggle-task').checked = this.notifSettings.task;
+    document.getElementById('toggle-coffee').checked = this.notifSettings.coffee;
+    document.getElementById('toggle-pomo').checked = this.notifSettings.pomo;
+    document.getElementById('toggle-checkin').checked = this.notifSettings.checkin;
+    document.getElementById('toggle-achieve').checked = this.notifSettings.achieve;
+    document.getElementById('toggle-sleep').checked = this.notifSettings.sleep;
+
+    document.getElementById('toggle-wake').addEventListener('change', (e) => {
+      this.notifSettings.wake = e.target.checked;
+    });
+    document.getElementById('toggle-task').addEventListener('change', (e) => {
+      this.notifSettings.task = e.target.checked;
+    });
+    document.getElementById('toggle-coffee').addEventListener('change', (e) => {
+      this.notifSettings.coffee = e.target.checked;
+    });
+    document.getElementById('toggle-pomo').addEventListener('change', (e) => {
+      this.notifSettings.pomo = e.target.checked;
+    });
+    document.getElementById('toggle-checkin').addEventListener('change', (e) => {
+      this.notifSettings.checkin = e.target.checked;
+    });
+    document.getElementById('toggle-achieve').addEventListener('change', (e) => {
+      this.notifSettings.achieve = e.target.checked;
+    });
+    document.getElementById('toggle-sleep').addEventListener('change', (e) => {
+      this.notifSettings.sleep = e.target.checked;
+    });
+  }
+
+  addWater() {
+    this.state.water++;
+    this.updateUI();
+  }
+
+  addCoffee() {
+    if (this.state.coffee < this.state.maxCoffee) {
+      this.state.coffee++;
+      if (this.state.coffee >= this.state.maxCoffee && this.notifSettings.coffee) {
+        this.notificationManager.notify('Caffè limit', `Hai raggiunto il limite di ${this.state.maxCoffee} caffè ☕`);
+      }
+    }
+    this.updateUI();
+  }
+
+  addPomo() {
+    this.state.pomo++;
+    if (this.notifSettings.pomo) {
+      this.notificationManager.notify('Pomodoro completato', 'Ben fatto! 🍅');
+    }
+    this.updateUI();
+  }
+
+  startTimers() {
+    setInterval(() => this.checkNotifications(), 60000);
+    setInterval(() => this.updateDayProgress(), 5000);
+  }
+
+  checkNotifications() {
+    const now = new Date();
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    const timeStr = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+    const isMonday = now.getDay() === 1;
+
+    // Sveglia
+    if (this.notifSettings.wake && timeStr === this.state.wakeAtLabel) {
+      this.notificationManager.notify('Buongiorno!', 'Tempo di svegliarsi 🌅');
+    }
+
+    // Task reminder
+    if (this.notifSettings.task && timeStr === '09:00') {
+      this.notificationManager.notify('Task reminder', 'Inizia con una task 🎯');
+    }
+
+    // Sleep reminder
+    if (this.notifSettings.sleep && timeStr === this.state.sleepAtLabel) {
+      this.notificationManager.notify('Ora di dormire', 'Ricordati di riposare 😴');
+    }
+
+    // Check-in
+    if (this.notifSettings.checkin && isMonday && timeStr === '09:00') {
+      this.notificationManager.notify('Check-in settimanale', 'Completa il check-in 📋');
+    }
+  }
+
+  updateDayProgress() {
+    const now = new Date();
+    const pct = Math.round((now.getHours() / 24) * 100);
+    const ringOff = 414.7 * (1 - pct / 100);
+    
+    document.getElementById('ring-progress').style.strokeDashoffset = ringOff;
+    document.getElementById('ring-pct').textContent = pct;
+  }
+
+  updateUI() {
+    document.getElementById('stat-water').textContent = this.state.water;
+    document.getElementById('stat-coffee').textContent = this.state.coffee;
+    document.getElementById('stat-streak').textContent = this.state.streak;
+    document.getElementById('stat-pomo').textContent = this.state.pomo;
+    document.getElementById('tasks-count').textContent = this.state.tasks;
+    document.getElementById('sleep-hours').textContent = `${this.state.sleepHours}h`;
+    document.getElementById('gym-count').textContent = this.state.gymSessions;
+  }
+
+  setState(updates) {
+    this.state = {...this.state, ...updates};
+    this.updateUI();
+  }
+}
+
+window.currentApp = new AureoApp();
+</script>
+
+</body>
+</html>
